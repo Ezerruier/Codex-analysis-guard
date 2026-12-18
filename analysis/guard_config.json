@@ -1,0 +1,37 @@
+{
+  "command_regex": "(?i)(?<![\\w.-])(?:(?:stata(?:-?(?:mp|se|be))?\\d*|rscript)(?:\\.exe)?[\"']?\\s+|(?:python(?:w|3(?:\\.\\d+)?)?|py)(?:\\.exe)?[\"']?\\s+[^\\n;&|]*?\\banalysis[/\\\\][^\\n;&|]*?\\.py\\b)",
+  "extensions": [
+    ".csv",
+    ".tsv",
+    ".dta",
+    ".parquet",
+    ".xlsx",
+    ".xls",
+    ".sav",
+    ".sas7bdat",
+    ".rds",
+    ".rdata",
+    ".feather"
+  ],
+  "scan_roots": [
+    "."
+  ],
+  "exclude_dirs": [
+    ".git"
+  ],
+  "max_sensitivity": 3,
+  "allow_exploratory": true,
+  "gates": {
+    "data": true,
+    "journal": true,
+    "budget": true,
+    "decision": true
+  },
+  "runs_dir": "analysis/runs",
+  "output_policy": "full",
+  "log_required": [
+    "spec",
+    "n",
+    "coefficients"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
+            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
+            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
+            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
+            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

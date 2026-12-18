@@ -1,0 +1,25 @@
+{
+  "primary": {
+    "id": "P0",
+    "version": 0,
+    "model": null,
+    "formula": null,
+    "exposure": null,
+    "outcome": null,
+    "inclusion": null,
+    "standard_errors": null,
+    "estimand": null,
+    "script": null,
+    "covariates": [],
+    "fixed_effects": [],
+    "random_effects": [],
+    "dataset_ids": []
+  },
+  "sensitivity": [],
+  "exploratory": [],
+  "history": [],
+  "budget": {
+    "max_sensitivity": 3
+  },
+  "allow_exploratory": true
+}

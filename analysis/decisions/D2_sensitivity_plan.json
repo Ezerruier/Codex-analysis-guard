@@ -1,0 +1,16 @@
+{
+  "decision_id": "D2",
+  "status": "pending",
+  "presented_at": null,
+  "user_quote": null,
+  "user_choice": null,
+  "rationale": null,
+  "decided_at": null,
+  "dataset_ids": [],
+  "dataset_sha256": {},
+  "plan_id": null,
+  "plan_version": null,
+  "spec_hash": null,
+  "history": [],
+  "approvals": {}
+}

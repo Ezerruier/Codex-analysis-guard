@@ -1,0 +1,125 @@
+# 隔离验收记录
+
+1.0.0 · 2026-12-17 · Linux / Python 3.12.14 · 初次验证
+
+运行 `python3 -B -m unittest discover -s tests -v`，51 项通过，无失败、无跳过。原始数据、真实模型和真实用户决策均未参与测试。前 44 项调用命令行或模拟 Codex 事件，后 7 项在临时 Git 仓库中验收安装。Windows 路径为模拟输入，未在 Windows、真实 R/Stata 或经用户信任的 Codex 会话中端到端运行。
+
+| 编号 | 场景 | 预期 | 实际 | 结果 |
+|---|---|---|---|---|
+| 01 | 未登记的历史数据副本 | 双重拦截 | 符合预期 | PASS |
+| 02 | 未记账调用其他工具 | 拒绝并指出 run_id | 符合预期 | PASS |
+| 03 | 缺系数或 SE | 拒绝，保留 pending | 符合预期 | PASS |
+| 04 | S1 未批准 | 拒绝 | 符合预期 | PASS |
+| 05 | 完整审批与记账 | 运行并恢复放行 | 符合预期 | PASS |
+| 06 | active 内容变化 | 拒绝 | 符合预期 | PASS |
+| 07 | 同一逻辑表两个 active | 拒绝 | 符合预期 | PASS |
+| 08 | 直接或组合调用模型 | 拒绝 | 符合预期 | PASS |
+| 09 | 空壳占位日志 | 拒绝 | 符合预期 | PASS |
+| 10 | 错误 run_id | 拒绝 | 符合预期 | PASS |
+| 11 | 数据变化后沿用旧审批 | 拒绝 | 符合预期 | PASS |
+| 12 | 变更标准误后沿用旧审批 | 拒绝 | 符合预期 | PASS |
+| 13 | 预算满后申请 S4 | 拒绝 | 符合预期 | PASS |
+| 14 | 相同 S1 重跑 | 不另占额度，产生新 run_id | 符合预期 | PASS |
+| 15 | 探索性标志 | 缺失时拒绝，携带时标注不进正文 | 符合预期 | PASS |
+| 16 | 只读当前输出 | 放行 | 符合预期 | PASS |
+| 17 | 读取无关文件或重跑 | 拒绝 | 符合预期 | PASS |
+| 18 | 子进程报错 | 留存失败记录，补记后放行 | 符合预期 | PASS |
+| 19 | PostToolUse 重复触发 | 无重复归档 | 符合预期 | PASS |
+| 20 | 并发运行 | 第二次拒绝 | 符合预期 | PASS |
+| 21 | 改写历史日记 | 检测并阻断 | 符合预期 | PASS |
+| 22 | 删除 pending | 从归档发现未记账 | 符合预期 | PASS |
+| 23 | 仅填 approved | 拒绝 | 符合预期 | PASS |
+| 24 | 配置损坏且普通命令 | 放行 | 符合预期 | PASS |
+| 25 | 配置损坏且模型命令 | 拒绝 | 符合预期 | PASS |
+| 26 | Stop 防循环 | 首次阻断，再次保留 pending | 符合预期 | PASS |
+| 27 | 硬编码与通配符 | 脚本补丁和执行均拒绝 | 符合预期 | PASS |
+| 28 | Windows 路径模拟 | 识别直接启动 | 符合预期 | PASS |
+| 29 | 已登记历史版 | 不重复拦截 | 符合预期 | PASS |
+| 30 | 修改配置或自行审批 | 拦截 | 符合预期 | PASS |
+| 31 | 结构化输出与日记不符 | 拒绝 | 符合预期 | PASS |
+| 32 | 未捕获执行的 Post 兜底 | 保留一份输出 | 符合预期 | PASS |
+| 33 | 恢复会话 | 显示摘要和待办 | 符合预期 | PASS |
+| 34 | 预览后补丁追加 | 拒绝错误 ID，正确记录归档 | 符合预期 | PASS |
+| 35 | 追加更正 | 旧行保留 | 符合预期 | PASS |
+| 36 | D0 或 D1 未批 | 拒绝 | 符合预期 | PASS |
+| 37 | 模拟 wrapper 中断 | 恢复并记录 | 符合预期 | PASS |
+| 38 | 普通脚本只读 | 不误报运行 | 符合预期 | PASS |
+| 39 | 脚本编辑审批 | 仅批准后放行 | 符合预期 | PASS |
+| 40 | 未知计划或标志不符 | 拒绝 | 符合预期 | PASS |
+| 41 | 预算变更 | 保留独立审批并同步上限 | 符合预期 | PASS |
+| 42 | R 读取方式与脚本绑定 | 受控路径放行，写死路径拒绝 | 符合预期 | PASS |
+| 43 | 切换版本 | 要求显式确认，旧审批失效 | 符合预期 | PASS |
+| 44 | 子进程数据环境 | loader 与受控路径相符 | 符合预期 | PASS |
+| 45 | 已有同名代码不同 | 安装前停止 | 符合预期 | PASS |
+| 46 | 同层双配置源 | 安装前停止 | 符合预期 | PASS |
+| 47 | 内联 TOML | 保留旧定义且不新增 JSON | 符合预期 | PASS |
+| 48 | JSON 与已有记录 | 保留原有配置、数据和登记 | 符合预期 | PASS |
+| 49 | 符号链接 | 拒绝写入外部 | 符合预期 | PASS |
+| 50 | 预览、安装、重复安装 | 预览无写入，可重复安装并启动 | 符合预期 | PASS |
+| 51 | 源仓库有运行记录 | 新项目仍使用空白模板 | 符合预期 | PASS |
+
+## 首次安装的 hooks.json 差异
+
+```diff
+diff --git a/.codex/hooks.json b/.codex/hooks.json
+new file mode 100644
+index 0000000..6b9a46e
+--- /dev/null
++++ b/.codex/hooks.json
+@@ -0,0 +1,55 @@
++{
++  "hooks": {
++    "SessionStart": [
++      {
++        "matcher": "startup|resume|clear|compact",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
++            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
++            "timeout": 120
++          }
++        ]
++      }
++    ],
++    "PreToolUse": [
++      {
++        "matcher": "*",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
++            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
++            "timeout": 120
++          }
++        ]
++      }
++    ],
++    "PostToolUse": [
++      {
++        "matcher": "Bash|apply_patch",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
++            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
++            "timeout": 120
++          }
++        ]
++      }
++    ],
++    "Stop": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/analysis_guard.py\"",
++            "commandWindows": "py -3 -c \"import runpy, subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel']).decode().strip()+'/.codex/hooks/analysis_guard.py', run_name='__main__')\"",
++            "timeout": 120
++          }
++        ]
++      }
++    ]
++  }
++}
+```
