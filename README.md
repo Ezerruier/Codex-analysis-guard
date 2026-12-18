@@ -1,6 +1,13 @@
 # Codex-analysis-guard · 分析闸门
 
-在 Codex 研究项目中，先确认数据和研究计划，再拟合一个模型，随后立即记账。下一次运行前，程序会对照运行快照和原始输出检查日记。
+分析闸门是一套用于 Codex 研究项目的技能和 Hooks。它在模型拟合前核对数据版本与用户审批，限制敏感性分析数量，并在每次回归后要求先记日记。
+
+| 闸门 | 何时暂停 |
+|---|---|
+| 数据来源 | 发现未登记文件、同一逻辑表有多个有效版本，或文件哈希发生变化 |
+| 分析日记 | 上次运行尚未记账，或成功记录缺少规格、样本量、系数或标准误 |
+| 敏感性预算 | 已批项目超出预算，或探索性分析没有明确标记 |
+| 用户决策 | 数据、主模型或当前分析计划缺少有效审批 |
 
 **Python 3.11+ 标准库 · Git · 支持 Python、Rscript 和 Stata 脚本入口**
 模型本身需要的统计软件及依赖由研究项目提供。这里仅含空白研究模板和合成测试，不提供预先批准的模型。
@@ -112,6 +119,12 @@ E* 需独立审批并写 purpose，运行时在双横线前加 `--exploratory`�
 
 PreToolUse 只覆盖 Codex 发送的事件。命令与源码检查有误判和漏判的可能，外部 shell、动态生成的代码与仓库写权限均超出其完整控制范围。四门开关默认全开，journal 开关仅影响 Hook 的额外预检，已知 pending 和 wrapper 记账始终强制。配置只允许用户在明确授权下调整。需要更强审计时可独立管理审批文件、保护分支或在仓库外留存只读日志。
 
+## 反馈与参与
+
+[报告问题](https://github.com/Ezerruier/Codex-analysis-guard/issues/new?template=bug_report.yml) · [提出建议](https://github.com/Ezerruier/Codex-analysis-guard/issues/new?template=feature_request.yml) · [查看提交检查表](.github/pull_request_template.md)
+
+公开反馈请使用合成数据，移除本地路径和身份信息。不要附上真实数据、原始日志、审批原话或凭证。
+
 ## 项目布局与测试
 
 - `.agents/skills/analysis-guard/SKILL.md` 与 `AGENTS.md` 规定决策流程。
@@ -120,4 +133,5 @@ PreToolUse 只覆盖 Codex 发送的事件。命令与源码检查有误判和�
 - `analysis/run_logged.py` 与 `analysis_log.py` 负责运行、恢复及日志。运行时才创建 runs/。
 - `scripts/install_analysis_guard.py` 负责增量安装。运行 `python3 -B -m unittest discover -s tests -v` 复测。
 
-版本 1.0.0 · 2026-12-17 · 首版，含四门、跨平台启动命令、安装器与隔离测试。
+- 2026-12-18 · 仓库说明更新，增加四门速查表与反馈入口。
+- 2026-12-17 · 技能 1.0.0，含四门、跨平台启动命令、安装器与隔离测试。
