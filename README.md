@@ -9,12 +9,50 @@
 | 敏感性预算 | 已批项目超出预算，或探索性分析没有明确标记 |
 | 用户决策 | 数据、主模型或当前分析计划缺少有效审批 |
 
-**Python 3.11+ 标准库 · Git · 支持 Python、Rscript 和 Stata 脚本入口**
+**全局插件 1.1.1 · Python 3.11+ 标准库 · 支持 Python、R、MATLAB、Stata**
 模型本身需要的统计软件及依赖由研究项目提供。这里仅含空白研究模板和合成测试，不提供预先批准的模型。
 
-[技能说明](.agents/skills/analysis-guard/SKILL.md) · [Hook 注册](.codex/hooks.json) · [验收记录](TESTING.md) · [Codex Hooks 文档](https://developers.openai.com/codex/hooks/)
+[插件技能](plugins/analysis-guard/skills/analysis-guard/SKILL.md) · [插件钩子](plugins/analysis-guard/hooks/hooks.json) · [验收记录](TESTING.md) · [Codex Hooks 文档](https://developers.openai.com/codex/hooks/)
 
-## 安装到已有研究项目
+## 全局安装
+
+在支持插件和 Hooks 的 Codex 中运行以下命令。同一用户安装一次，现有项目和新项目都可使用。
+
+```sh
+codex plugin marketplace add Ezerruier/Codex-analysis-guard
+codex plugin add analysis-guard@analysis-guard
+```
+
+也可以把仓库克隆到研究项目之外，进入仓库根目录，把第一条命令换成 `codex plugin marketplace add .`。使用本地市场时请保留克隆目录。
+
+1. 在 Codex 设置的 Hooks 页面或 CLI 的 `/hooks` 审核并信任 `analysis-guard@analysis-guard` 的 SessionStart、PreToolUse、PostToolUse 和 Stop。钩子更新后按提示重新审核。
+2. 在目标项目新开会话，调用 `$analysis-guard`。普通会话不写入分析文件。首次做分析时，技能会引导 Codex 在目标根目录运行插件的 `scripts/init_project.py`，初始化独立的程序、登记表、审批模板和空白日记。已有冲突时停止，不覆盖现有记录。
+3. 每个研究项目单独审批、运行和记账。切换研究项目时请在目标项目打开会话，防止混用记录。未初始化时，钩子会拦截可识别的直接拟合命令，并提示初始化。
+
+### 解释器设置
+
+钩子自身需要 Python 3.11+。Windows 默认使用 `py -3` 或 `python.exe`，macOS 和 Linux 默认使用 `python3`。若要指定钩子解释器，请在启动 Codex 之前设置 `ANALYSIS_GUARD_PYTHON`。
+
+| 模型入口 | 环境变量 | 用户配置键 | 包装器中 `--` 后的参数示例 |
+|---|---|---|---|
+| Python | `ANALYSIS_GUARD_PYTHON` | `python` | `python analysis/main.py` |
+| R | `ANALYSIS_GUARD_RSCRIPT` | `rscript` | `Rscript --vanilla analysis/main.R` |
+| MATLAB | `ANALYSIS_GUARD_MATLAB` | `matlab` | `matlab -batch analysis/main.m` |
+| Stata | `ANALYSIS_GUARD_STATA` | `stata` | Windows 用 `StataMP-64 /e do analysis/main.do`，其他平台用 `stata -b do analysis/main.do` |
+
+模型解释器优先使用显式程序路径，其次使用环境变量、`$CODEX_HOME/analysis-guard.json`（默认 `~/.codex/analysis-guard.json`）中对应的键，最后查找 PATH。文件是可选的 JSON 对象，值为可执行文件的绝对路径，不含额外参数。它只配置模型程序。普通 `python` 默认沿用包装器解释器，指定 Python 小版本或 `py -3` 时沿用该命令。MATLAB 和 R 还支持 MATLABROOT 和 R_HOME。
+
+批准脚本后，只执行与计划一致的单条命令。MATLAB 包装器通过环境变量传递脚本路径，遇到同名 `.p` 文件时停止。数据使用 `ANALYSIS_DATA_<ID>` 获取。不要直接把上表中的参数作为独立命令运行。
+
+### 从原有项目安装迁移
+
+已安装插件的项目无需重复执行旧安装器。先核实全局钩子已受信任，再用 `/hooks` 检查并停用重复的项目级 Analysis Guard 条目，保留其他钩子。旧信任记录不自动转移。
+
+原版 1.0.0 项目如果从未创建 `analysis/runs/`，可在项目根目录用 `python3 /path/to/Codex-analysis-guard/upgrade.py` 预览，核对后加 `--apply`。该脚本仅升级哈希匹配的 `guard.py` 和 `run_logged.py`。已有运行记录或代码修改时请先备份并人工核对，不要删除运行目录。已有 1.1.0 插件项目可继续使用原有分析程序。
+
+## 单项目安装（保留的 1.0.0 方式）
+
+此方式支持 Python、Rscript 和 Stata。需要 MATLAB 或全局生效时，请使用上面的插件。
 
 在研究项目之外获取发行仓库。先审阅代码和预览结果，再执行第二条安装命令。将路径替换为目标 Git 工作树的根目录。
 
@@ -133,5 +171,6 @@ PreToolUse 只覆盖 Codex 发送的事件。命令与源码检查有误判和�
 - `analysis/run_logged.py` 与 `analysis_log.py` 负责运行、恢复及日志。运行时才创建 runs/。
 - `scripts/install_analysis_guard.py` 负责增量安装。运行 `python3 -B -m unittest discover -s tests -v` 复测。
 
+- 2026-12-18 · 插件 1.1.1，新增全局钩子、项目隔离、MATLAB 与可配置解释器，启动摘要省略数据标识和结论。
 - 2026-12-18 · 仓库说明更新，增加四门速查表与反馈入口。
 - 2026-12-17 · 技能 1.0.0，含四门、跨平台启动命令、安装器与隔离测试。

@@ -1,0 +1,16 @@
+{
+  "name": "analysis-guard",
+  "version": "1.1.1",
+  "description": "全局分析闸门与独立的项目分析日记。支持 Python、R、MATLAB、Stata。",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Analysis Guard",
+    "shortDescription": "分析审批、数据版本、运行日记与敏感性预算",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions",
+      "Lifecycle hooks"
+    ]
+  }
+}

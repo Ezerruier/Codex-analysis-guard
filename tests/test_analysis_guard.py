@@ -61,6 +61,10 @@ def proposal(pid):
 
 
 class GuardTests(unittest.TestCase):
+    @staticmethod
+    def source_file(name):
+        return SOURCE / name
+
     def put(self, path, obj):
         (self.root / path).write_text(encode(obj) + "\n", encoding="utf-8")
 
@@ -78,7 +82,8 @@ class GuardTests(unittest.TestCase):
 
     def hook(self, command="", *, tool="Bash", event="PreToolUse", deny=False, **extra):
         request = dict(hook_event_name=event, cwd=str(self.root), tool_name=tool,
-                       tool_input={"command": command}, tool_use_id="fixture-1", **extra)
+                       tool_input={"command": command}, tool_use_id="fixture-1")
+        request.update(extra)
         response = self.cli(HOOK, stdin=encode(request))
         body = json.loads(response.stdout or "{}")
         fields = body.get("hookSpecificOutput", {})
@@ -115,7 +120,7 @@ class GuardTests(unittest.TestCase):
         for name in (GUARD, HOOK, WRAPPER, JOURNAL, "analysis/data_loader.py"):
             target = fixture.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(SOURCE / name, target)
+            shutil.copyfile(cls.source_file(name), target)
         defaults = fixture.cli("-c", "import json; from analysis.guard import defaults; "
                                "print(json.dumps(defaults()))")
         for name, item in json.loads(defaults.stdout).items():

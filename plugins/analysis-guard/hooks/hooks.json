@@ -1,0 +1,55 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${ANALYSIS_GUARD_PYTHON:-python3}\" -I -B -X utf8 \"$PLUGIN_ROOT/scripts/global_guard.py\"",
+            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\hooks\\windows.cmd\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${ANALYSIS_GUARD_PYTHON:-python3}\" -I -B -X utf8 \"$PLUGIN_ROOT/scripts/global_guard.py\"",
+            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\hooks\\windows.cmd\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${ANALYSIS_GUARD_PYTHON:-python3}\" -I -B -X utf8 \"$PLUGIN_ROOT/scripts/global_guard.py\"",
+            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\hooks\\windows.cmd\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${ANALYSIS_GUARD_PYTHON:-python3}\" -I -B -X utf8 \"$PLUGIN_ROOT/scripts/global_guard.py\"",
+            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\hooks\\windows.cmd\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
