@@ -8,6 +8,14 @@
 - 四个事件的隔离测试覆盖启动摘要、待记账拦截、PostToolUse 兜底与去重、Stop 防循环。仅使用临时目录和合成样本。
 - 本机 Codex CLI 0.179.0-alpha.5.1 重新审核插件后，原故障场景的 `hook/completed` 事件显示 SessionStart 为 `completed`。同一临时会话的 PreToolUse 和 Stop 也已完成。独立客户端未能创建命令进程，该次会话没有产生 PostToolUse 事件。
 
+### Windows 目录符号链接补测
+
+首次全量测试跳过的 `test_install.InstallTest.test_link_refused` 已在 Windows 单独通过。普通进程创建目录符号链接时收到 WinError 1314，测试辅助程序仅将临时链接的创建交给经 UAC 授权的 PowerShell。安装器和原用例断言仍以普通权限运行。补测核实了以下结果。
+
+- `analysis` 为真实目录符号链接，重解析标记为 `0xA000000C`，目标为临时工作树外的测试目录。
+- 安装器以非零状态退出，外部目标目录为空，工作树中没有新增 `.agents`、`.codex/hooks.json` 或 `AGENTS.md`。
+- 单项结果为 `Ran 1 test in 3.717s — OK`，跳过 0 项。合并首次全量和独立补测，103 个用例均已通过。
+
 ## 1.1.1 · 全局插件与单项目兼容性
 
 2026-12-18，在 Windows、Python 3.14.9 下执行 `python -B -X utf8 -m unittest discover -s tests`。共 101 项，100 项通过，1 项跳过，无失败。当前 Windows 账户无法在临时目录创建目录符号链接，跳过了旧安装器的链接拒绝测试。
