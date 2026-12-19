@@ -26,13 +26,23 @@ class PluginTests(release.GuardTests):
     def test_33_session_start(self):
         rid = self.run_model()
         event = dict(hook_event_name="SessionStart", cwd=str(self.root))
-        summary = self.cli(release.HOOK, stdin=json.dumps(event)).stdout
+        output = json.loads(self.cli(release.HOOK, stdin=json.dumps(event)).stdout)["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "SessionStart")
+        summary = output["additionalContext"]
         self.assertIn(rid, summary)
         self.assertIn("Active datasets: 1", summary)
         self.assertNotIn(self.read(release.REGISTRY)["datasets"][0]["sha256"][:12], summary)
         self.record()
-        summary = self.cli(release.HOOK, stdin=json.dumps(event)).stdout
+        summary = json.loads(self.cli(release.HOOK, stdin=json.dumps(event)).stdout)["hookSpecificOutput"]["additionalContext"]
         self.assertNotIn(self.read(release.LOG)["conclusion"], summary)
+
+    def test_session_start_partial_summary_is_one_json_object(self):
+        (self.root / release.REGISTRY).write_bytes(b"{")
+        event = dict(hook_event_name="SessionStart", cwd=str(self.root))
+        output = json.loads(self.cli(release.HOOK, stdin=json.dumps(event)).stdout)["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "SessionStart")
+        self.assertIn("Pending:", output["additionalContext"])
+        self.assertIn("分析闸门状态读取失败", output["additionalContext"])
 
     def test_interpreter_and_script_binding(self):
         for version, (extension, exe) in enumerate([
@@ -71,6 +81,19 @@ class PluginTests(release.GuardTests):
 
 
 class InstallationTests(unittest.TestCase):
+    def test_session_start_without_project(self):
+        for source in ("startup", "resume", "clear", "compact"):
+            with self.subTest(source=source):
+                event = dict(hook_event_name="SessionStart", cwd=str(self.root), source=source)
+                result = subprocess.run(
+                    [sys.executable, "-I", "-B", str(SCRIPTS / "global_guard.py")],
+                    cwd=self.root, input=json.dumps(event).encode(), capture_output=True,
+                    check=True, timeout=20)
+                output = json.loads(result.stdout)["hookSpecificOutput"]
+                self.assertEqual(output["hookEventName"], "SessionStart")
+                self.assertIn("$analysis-guard", output["additionalContext"])
+        self.assertFalse((self.root / "analysis").exists())
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="guard plugin 中文 ")
         self.addCleanup(temp.cleanup)

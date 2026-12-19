@@ -55,7 +55,9 @@ class InstallTest(unittest.TestCase):
             [sys.executable, "-B", ".codex/hooks/analysis_guard.py"], cwd=self.root,
             input=b'{"hook_event_name":"SessionStart","source":"startup"}',
             capture_output=True, check=True)
-        self.assertIn("D0_data_audit pending", session.stdout.decode())
+        output = json.loads(session.stdout)["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "SessionStart")
+        self.assertIn("D0_data_audit pending", output["additionalContext"])
 
     def test_json_merge_preserves_old_hook_and_research(self):
         original = {"hooks": [{"type": "command", "command": "echo existing"}]}

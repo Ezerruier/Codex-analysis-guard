@@ -34,7 +34,7 @@ def deny(reason):
 def uninitialized(event, cwd):
     kind = event["hook_event_name"]
     if kind == "SessionStart":
-        print("[Analysis Guard] 涉及研究分析时先读 $analysis-guard，在项目根目录初始化。未批准不写、不跑模型。")
+        hook.emit_session("[Analysis Guard] 涉及研究分析时先读 $analysis-guard，在项目根目录初始化。未批准不写、不跑模型。")
     if kind != "PreToolUse":
         return
     tool = str(event.get("tool_name", "")).casefold()

@@ -386,7 +386,9 @@ class GuardTests(unittest.TestCase):
     def test_33_session_start(self):
         rid = self.run_model()
         request = dict(hook_event_name="SessionStart", cwd=str(self.root), source="resume")
-        summary = self.cli(HOOK, stdin=encode(request)).stdout
+        output = json.loads(self.cli(HOOK, stdin=encode(request)).stdout)["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "SessionStart")
+        summary = output["additionalContext"]
         self.assertIn(rid, summary)
         self.assertIn(self.read(REGISTRY)["datasets"][0]["sha256"][:12], summary)
         self.assertIn("日记", summary)

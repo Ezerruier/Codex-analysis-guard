@@ -2,13 +2,15 @@
 name: analysis-guard
 description: 分析闸门。研究数据审计、版本选择、模型设计、回归拟合、敏感性或探索性分析、回归结果记录及中断恢复时使用。先确认来源和用户决策，每次拟合后立即记账。
 metadata:
-  version: "1.1.1"
-  updated: "2026-12-18"
+  version: "1.1.2"
+  updated: "2026-12-19"
 ---
 
 # 分析闸门
 
-Codex · 1.1.1 · 全局插件版，支持 Python、R、MATLAB、Stata。遵守项目的 AGENTS.md 和 project-spec，原始数据及历史记录只读。用户级插件负责钩子。分析前先确认四个钩子都已信任。禁止直接运行模型。
+Codex · 1.1.2 · 全局插件版，支持 Python、R、MATLAB、Stata。遵守项目的 AGENTS.md 和 project-spec，原始数据及历史记录只读。用户级插件负责钩子。分析前先确认四个钩子都已信任。禁止直接运行模型。
+
+SessionStart 通过 JSON 的 `hookSpecificOutput.additionalContext` 提供初始化提示或项目摘要。若摘要缺失、报告读取失败或出现 `invalid session start JSON output`，先核对已加载的插件版本和钩子状态。已有项目用 `python analysis/analysis_log.py status` 核实待记账状态，确认后再继续。
 
 ## 项目初始化
 

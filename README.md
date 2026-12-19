@@ -9,7 +9,7 @@
 | 敏感性预算 | 已批项目超出预算，或探索性分析没有明确标记 |
 | 用户决策 | 数据、主模型或当前分析计划缺少有效审批 |
 
-**全局插件 1.1.1 · Python 3.11+ 标准库 · 支持 Python、R、MATLAB、Stata**
+**全局插件 1.1.2 · Python 3.11+ 标准库 · 支持 Python、R、MATLAB、Stata**
 模型本身需要的统计软件及依赖由研究项目提供。这里仅含空白研究模板和合成测试，不提供预先批准的模型。
 
 [插件技能](plugins/analysis-guard/skills/analysis-guard/SKILL.md) · [插件钩子](plugins/analysis-guard/hooks/hooks.json) · [验收记录](TESTING.md) · [Codex Hooks 文档](https://developers.openai.com/codex/hooks/)
@@ -171,6 +171,7 @@ PreToolUse 只覆盖 Codex 发送的事件。命令与源码检查有误判和�
 - `analysis/run_logged.py` 与 `analysis_log.py` 负责运行、恢复及日志。运行时才创建 runs/。
 - `scripts/install_analysis_guard.py` 负责增量安装。运行 `python3 -B -m unittest discover -s tests -v` 复测。
 
+- 2026-12-19 · 插件 1.1.2、单项目技能 1.0.1。SessionStart 将初始化提示、项目摘要和读取异常封装为单个 JSON 对象，修复以 `[Analysis Guard]` 开头的提示触发的解析错误。
 - 2026-12-18 · 插件 1.1.1，新增全局钩子、项目隔离、MATLAB 与可配置解释器，启动摘要省略数据标识和结论。
 - 2026-12-18 · 仓库说明更新，增加四门速查表与反馈入口。
 - 2026-12-17 · 技能 1.0.0，含四门、跨平台启动命令、安装器与隔离测试。

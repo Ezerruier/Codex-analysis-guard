@@ -1,5 +1,13 @@
 # 隔离验收记录
 
+## 1.1.2 · SessionStart 输出协议
+
+2026-12-19，在 Windows 和 Python 3.12.3 下执行 `python -B -X utf8 -m unittest discover -s tests`，共 103 项，102 项通过，1 项因创建目录符号链接缺少权限而跳过。
+
+- 未初始化的全局插件、已初始化的插件和单项目入口均解析整段 stdout，检查 `hookSpecificOutput.hookEventName` 和 `additionalContext`。另测登记表损坏的情况，确保已经生成的摘要和错误提示一起封装为一个 JSON 对象。
+- 四个事件的隔离测试覆盖启动摘要、待记账拦截、PostToolUse 兜底与去重、Stop 防循环。仅使用临时目录和合成样本。
+- 本机 Codex CLI 0.179.0-alpha.5.1 重新审核插件后，原故障场景的 `hook/completed` 事件显示 SessionStart 为 `completed`。同一临时会话的 PreToolUse 和 Stop 也已完成。独立客户端未能创建命令进程，该次会话没有产生 PostToolUse 事件。
+
 ## 1.1.1 · 全局插件与单项目兼容性
 
 2026-12-18，在 Windows、Python 3.14.9 下执行 `python -B -X utf8 -m unittest discover -s tests`。共 101 项，100 项通过，1 项跳过，无失败。当前 Windows 账户无法在临时目录创建目录符号链接，跳过了旧安装器的链接拒绝测试。

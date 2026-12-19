@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Codex 分析闸门，读取 stdin 事件和项目状态，仅在 PostToolUse 调用日记接口写入。
-Codex | 1.0.0 | 2026-12-17
+Codex | 1.0.1 | 2026-12-19
 用法 python3 .codex/hooks/analysis_guard.py < event.json
 
 背景：高德纳做数学问题卡了几周，第 31 次尝试才突破，中间大量测试结果都丢掉了。跑回归也要像他那样，在项目里放一个 analysis log，把每一次回归详详细细记下来：模型规格、相对上一次改了什么、样本量、系数、标准误。
@@ -9,6 +9,8 @@ Codex | 1.0.0 | 2026-12-17
 为什么用 hook：固定在某个时刻自动执行，不靠模型自己选择要不要做。
 """
 import ast
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import os
 import re
@@ -332,6 +334,10 @@ def emit(obj):
     print(json.dumps(obj, ensure_ascii=False))
 
 
+def emit_session(text):
+    emit({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
+
+
 def main(event):
     kind = event.get("hook_event_name")
     tool = str(event.get("tool_name", "")).casefold()
@@ -359,10 +365,14 @@ def main(event):
         except Exception as exc:
             emit({"systemMessage": f"分析日记核验失败，请先检查运行状态：{exc}"})
     elif kind == "SessionStart":
+        # Codex treats a leading '[' as JSON. Emit the entire summary as one object.
+        summary = StringIO()
         try:
-            session()
+            with redirect_stdout(summary):
+                session()
         except Exception as exc:
-            print(f"分析闸门状态读取失败，请检查日记和配置：{exc}")
+            print(f"分析闸门状态读取失败，请检查日记和配置：{exc}", file=summary)
+        emit_session(summary.getvalue().rstrip())
     elif kind == "Stop" and not event.get("stop_hook_active"):
         run = current()
         if run is not None:
